@@ -1,0 +1,10 @@
+# Para apps que exponen /metrics (FastAPI, Express, Nest, etc.)
+# Agregar aquí sin tocar prometheus.yml ni reiniciar Prometheus.
+
+# Ejemplo (descomentar cuando tengas apps con métricas):
+# - targets:
+#     - 'ORACLE_VPS_IP:8000'
+#   labels:
+#     instance: 'mi-api'
+#     app: 'nombre-app'
+#     env: 'prod'

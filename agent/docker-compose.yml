@@ -1,0 +1,29 @@
+# Agent — copiar este directorio a Netcup VPS y RPi.
+# Configurar LOKI_URL y HOST_LABEL en .env antes de levantar.
+
+services:
+  node-exporter:
+    image: prom/node-exporter:v1.8.2
+    container_name: node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    ports:
+      - "0.0.0.0:9100:9100"     # Oracle VPS hace scrape aquí — firewall: allow 9100 from 159.54.139.34
+
+  promtail:
+    image: grafana/promtail:2.9.9
+    container_name: promtail
+    restart: unless-stopped
+    command: -config.file=/etc/promtail/promtail-config.yml
+    environment:
+      - LOKI_URL=${LOKI_URL}
+      - HOST_LABEL=${HOST_LABEL}
+    volumes:
+      - ./promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/log:/var/log:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro

@@ -1,0 +1,46 @@
+groups:
+  - name: infra.rules
+    rules:
+      # ── Host caído ────────────────────────────────────────────────────────
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Host caído: {{ $labels.instance }}"
+          description: "{{ $labels.instance }} lleva más de 2 minutos sin responder."
+
+      # ── CPU alto ──────────────────────────────────────────────────────────
+      - alert: HighCPUUsage
+        expr: |
+          100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU alta en {{ $labels.instance }}"
+          description: "CPU supera 85% durante 5 minutos. Valor actual: {{ $value | printf \"%.1f\" }}%"
+
+      # ── RAM alta ──────────────────────────────────────────────────────────
+      - alert: HighMemoryUsage
+        expr: |
+          (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RAM alta en {{ $labels.instance }}"
+          description: "Memoria usada supera 85%. Valor actual: {{ $value | printf \"%.1f\" }}%"
+
+      # ── Disco alto ────────────────────────────────────────────────────────
+      - alert: HighDiskUsage
+        expr: |
+          (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|devtmpfs"} /
+               node_filesystem_size_bytes{fstype!~"tmpfs|overlay|devtmpfs"}) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disco alto en {{ $labels.instance }} ({{ $labels.mountpoint }})"
+          description: "Disco supera 85%. Disponible: {{ $value | humanize }}%"

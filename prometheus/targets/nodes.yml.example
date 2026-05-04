@@ -1,0 +1,26 @@
+# file_sd_configs — Prometheus monitorea este archivo automáticamente.
+# Para agregar un nuevo host: añadir una entrada más y guardar. Sin restart.
+#
+# Patrón: host:9100 (node_exporter default port)
+# El firewall del host remoto debe permitir inbound 9100 desde 159.54.139.34
+
+- targets:
+    - 'node-exporter:9100'            # Oracle VPS (self, via Docker network)
+  labels:
+    instance: 'oracle-vps'
+    location: 'oracle-cloud'
+    role: 'monitoring-hub'
+
+- targets:
+    - 'NETCUP_VPS_IP:9100'            # TODO: reemplazar con IP real
+  labels:
+    instance: 'netcup-vps'
+    location: 'netcup'
+    role: 'vps'
+
+- targets:
+    - 'RPI_LOCAL_IP:9100'             # TODO: reemplazar con IP real (o hostname si hay DNS)
+  labels:
+    instance: 'rpi-homelab'
+    location: 'home'
+    role: 'homelab'

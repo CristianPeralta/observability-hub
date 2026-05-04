@@ -1,0 +1,10 @@
+# Secretos — NUNCA en el repo
+.env
+*.env.local
+
+# Targets con IPs reales — solo el ejemplo se commitea
+prometheus/targets/nodes.yml
+prometheus/targets/services.yml
+
+# Datos generados en local (si alguna vez se monta un volumen local)
+data/
