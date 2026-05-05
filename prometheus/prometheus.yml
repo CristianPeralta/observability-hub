@@ -22,9 +22,8 @@ scrape_configs:
           - /etc/prometheus/targets/nodes.yml
         refresh_interval: 30s
     relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - source_labels: [__param_target]
+      # El label 'instance' definido en nodes.yml se usa como alias legible
+      - source_labels: [instance]
         target_label: instance
 
   # ── Servicios/apps ────────────────────────────────────────────────────────

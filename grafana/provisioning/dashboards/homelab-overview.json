@@ -1,0 +1,81 @@
+{
+  "uid": "homelab-overview",
+  "title": "Homelab — Overview",
+  "tags": ["homelab", "overview"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+
+    { "type": "stat", "title": "Oracle VPS", "gridPos": {"h": 5, "w": 8, "x": 0, "y": 0},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name"},
+      "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1,
+        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 80}]}}},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {"expr": "100 - (avg(rate(node_cpu_seconds_total{job=\"node\", mode=\"idle\", instance=\"oracle-vps\"}[5m])) * 100)", "legendFormat": "CPU"},
+        {"expr": "100 * (1 - node_memory_MemAvailable_bytes{instance=\"oracle-vps\"} / node_memory_MemTotal_bytes{instance=\"oracle-vps\"})", "legendFormat": "RAM"},
+        {"expr": "100 * (1 - node_filesystem_avail_bytes{instance=\"oracle-vps\", mountpoint=\"/\", fstype!=\"tmpfs\"} / node_filesystem_size_bytes{instance=\"oracle-vps\", mountpoint=\"/\", fstype!=\"tmpfs\"})", "legendFormat": "Disco"}
+      ]
+    },
+
+    { "type": "stat", "title": "Netcup VPS", "gridPos": {"h": 5, "w": 8, "x": 8, "y": 0},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name"},
+      "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1,
+        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 80}]}}},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {"expr": "100 - (avg(rate(node_cpu_seconds_total{job=\"node\", mode=\"idle\", instance=\"netcup-vps\"}[5m])) * 100)", "legendFormat": "CPU"},
+        {"expr": "100 * (1 - node_memory_MemAvailable_bytes{instance=\"netcup-vps\"} / node_memory_MemTotal_bytes{instance=\"netcup-vps\"})", "legendFormat": "RAM"},
+        {"expr": "100 * (1 - node_filesystem_avail_bytes{instance=\"netcup-vps\", mountpoint=\"/\", fstype!=\"tmpfs\"} / node_filesystem_size_bytes{instance=\"netcup-vps\", mountpoint=\"/\", fstype!=\"tmpfs\"})", "legendFormat": "Disco"}
+      ]
+    },
+
+    { "type": "stat", "title": "RPi Homelab", "gridPos": {"h": 5, "w": 8, "x": 16, "y": 0},
+      "options": {"reduceOptions": {"calcs": ["lastNotNull"]}, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name"},
+      "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1,
+        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 80}]}}},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {"expr": "100 - (avg(rate(node_cpu_seconds_total{job=\"node\", mode=\"idle\", instance=\"rpi-homelab\"}[5m])) * 100)", "legendFormat": "CPU"},
+        {"expr": "100 * (1 - node_memory_MemAvailable_bytes{instance=\"rpi-homelab\"} / node_memory_MemTotal_bytes{instance=\"rpi-homelab\"})", "legendFormat": "RAM"},
+        {"expr": "100 * (1 - node_filesystem_avail_bytes{instance=\"rpi-homelab\", mountpoint=\"/\", fstype!=\"tmpfs\"} / node_filesystem_size_bytes{instance=\"rpi-homelab\", mountpoint=\"/\", fstype!=\"tmpfs\"})", "legendFormat": "Disco"}
+      ]
+    },
+
+    { "type": "timeseries", "title": "CPU Busy — los 3 hosts", "gridPos": {"h": 8, "w": 24, "x": 0, "y": 5},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 1,
+        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 80}]},
+        "custom": {"lineWidth": 2, "fillOpacity": 10}}},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {"expr": "100 - (avg by (instance) (rate(node_cpu_seconds_total{job=\"node\", mode=\"idle\", instance=~\"oracle-vps|netcup-vps|rpi-homelab\"}[5m])) * 100)", "legendFormat": "{{instance}}"}
+      ]
+    },
+
+    { "type": "timeseries", "title": "RAM Usada — los 3 hosts", "gridPos": {"h": 8, "w": 24, "x": 0, "y": 13},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 1,
+        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 70}, {"color": "red", "value": 90}]},
+        "custom": {"lineWidth": 2, "fillOpacity": 10}}},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {"expr": "100 * (1 - node_memory_MemAvailable_bytes{instance=~\"oracle-vps|netcup-vps|rpi-homelab\"} / node_memory_MemTotal_bytes{instance=~\"oracle-vps|netcup-vps|rpi-homelab\"})", "legendFormat": "{{instance}}"}
+      ]
+    },
+
+    { "type": "timeseries", "title": "Disco Usado — los 3 hosts", "gridPos": {"h": 8, "w": 24, "x": 0, "y": 21},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 1,
+        "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 70}, {"color": "red", "value": 85}]},
+        "custom": {"lineWidth": 2, "fillOpacity": 10}}},
+      "datasource": {"type": "prometheus", "uid": "PBFA97CFB590B2093"},
+      "targets": [
+        {"expr": "100 * (1 - node_filesystem_avail_bytes{instance=~\"oracle-vps|netcup-vps|rpi-homelab\", mountpoint=\"/\", fstype!=\"tmpfs\"} / node_filesystem_size_bytes{instance=~\"oracle-vps|netcup-vps|rpi-homelab\", mountpoint=\"/\", fstype!=\"tmpfs\"})", "legendFormat": "{{instance}}"}
+      ]
+    }
+
+  ]
+}
